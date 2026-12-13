@@ -12,7 +12,7 @@
                     <br>
                     <small class="text-muted" style="white-space: nowrap;">@lang('report.current_stock'): @if(!empty($variation->variation_location_details->first())) {{@num_format($variation->variation_location_details->first()->qty_available)}} @else 0 @endif {{ $product->unit->short_name }}</small>
                 @endif --}}
-                <br><b>Size : </b> {{ $variation->product->size->name }}
+                <br><b>Size : </b> {{ $variation->product->size->name ?? '' }}
             </small>
         </td>
         <td>
