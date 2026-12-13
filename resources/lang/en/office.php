@@ -1,0 +1,76 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Report Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are used in reports
+    |
+    */
+
+    'name_placeholder' => 'Enter name',
+    'office_inventory' => 'Store Inventory',
+    'requisition' => 'Requisition List',
+    'requisition_approval' => 'Requisition Approval',
+    'purchase_report' => 'Purchase report',
+    'requisition_updated' => 'Requisition Updated',
+    'requisition_manage' => 'Requisition Management',
+    'requisition_add' => 'Add Requisition',
+    'requisition_approved_list' => 'Requisitions Approved List',
+    'requisition_list' => 'Requisitions List',
+    'requisition_info' => 'Requisitions Information',
+    'requisition_added' => 'Requisition Created Successfully',
+    'requisition_activated_successfully' => 'Requisition Approved Successfully',
+    'requisition_deactivated_successfully' => 'Requisition Canceled Successfully',
+    'production_rate_manage' => 'Production Rate Management',
+    'production_rate_manage_daily' => 'Production Rate (Daily)',
+    'production_rate_manage_weekly' => 'Production Rate (Weekly)',
+    'rate_updated' => 'Production Rate Updated',
+    'rate_deleted' => 'Production Rate Deleted',
+    'rate_added' => 'Production Rate Added',
+    'ppd_updated' => 'Production Per Day Updated',
+    'ppd_added' => 'Production Per Day Added',
+    'requisition_del' => 'Requisition Deleted Successfully',
+    'employee' => 'Employee Name',
+    'employee_list' => 'Employee List',
+    'add_employee' => 'Add Employee Info',
+    'update_employee' => 'Edit Employee Info',
+    'employee_created' => 'Employee Info Created Successfully',
+    'employee_updated' => 'Employee Info Updated Successfully',
+    'employee_deleted' => 'Employee Info Deleted',
+    'employee_not_found' => 'Employee Not Found',
+    'given_products' => 'Given Products',
+    'add_production_rate' => 'Add Production Rate',
+    'production_rates' => 'Production Rates',
+    'salary' => 'Salary',
+    'full_name' => 'Full Name',
+    'name' => 'Name',
+    'joining_date' => 'Joining Date',
+    'employment_type' => 'Employment Type',
+    'type' =>'Type',
+    'product_assigned' => 'Product Assigned',
+    'updated_success' => 'Updated Successfully',
+    'first_name' => 'First Name',
+    'last_name' => 'Last Name',
+    'own_requisition_list' => 'My Requisition List',
+    'quantity' => 'Quantity',
+    'purchase_price' => 'Purchase price',
+    'price' => 'Price',
+    'from_time' => 'From Time',
+    'to_time' => 'To Time',
+    'receieved_at' => 'Received At',
+    'already_received' => 'Requisition already received',
+    'add_store_product' => 'Add Product',
+    'stock_reduction' => 'Stock adjust',
+    'stock_reduction_returnable' => 'Stock adjust (returnable)',
+    'stock_reduction_non_returnable' => 'Stock adjust (non-returnable)',
+    'stock_reduction' => 'Stock adjust',
+    'stock_reduced' => 'Stock reduced successfully',
+    'select_action' => 'Select Action',
+    'lend' => 'Lend',
+    'receive' => 'Receive',
+    'resignation_date' => 'Resignation date',
+];
