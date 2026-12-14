@@ -76,12 +76,17 @@ return [
      * the `Spatie\Backup\Events` classes.
      */
     /*
-     * Daily database-only backup sent by email (php artisan backup:email-db).
-     * BACKUP_MAIL_TO can hold several addresses separated by commas.
+     * Daily full backup (php artisan backup:daily): saved on the Backup page and emailed.
+     * BACKUP_MAIL_TO can hold several addresses separated by commas (empty = no email).
      */
     'email_backup' => [
         'to' => env('BACKUP_MAIL_TO'),
+        //Larger backups are not attached; a notice is emailed instead
         'max_attachment_mb' => env('BACKUP_MAIL_MAX_MB', 20),
+        //Time of day (24h, app timezone) the daily backup runs
+        'time' => env('BACKUP_MAIL_TIME', '12:00'),
+        //How many backups to keep on the server (daily and "Create backup" button)
+        'keep' => env('BACKUP_KEEP', 2),
     ],
 
     'notifications' => [

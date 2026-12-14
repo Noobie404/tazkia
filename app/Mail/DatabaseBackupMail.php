@@ -24,7 +24,7 @@ class DatabaseBackupMail extends Mailable
 
     public function build()
     {
-        $mail = $this->subject(config('app.name') . ' - Database backup ' . now()->format('d-m-Y'))
+        $mail = $this->subject(config('app.name') . ' - Daily backup ' . now()->format('d-m-Y'))
             ->view('emails.database_backup');
 
         if (!empty($this->file_path)) {

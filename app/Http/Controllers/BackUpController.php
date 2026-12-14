@@ -8,6 +8,7 @@ use Storage;
 use Log;
 
 use App\Utils\Util;
+use App\Utils\BackupUtil;
 
 class BackUpController extends Controller
 {
@@ -81,6 +82,9 @@ class BackUpController extends Controller
             // start the backup process
             Artisan::call('backup:run');
             $output = Artisan::output();
+
+            //Keep only the newest backups (BACKUP_KEEP, default 2)
+            BackupUtil::keepLatest();
 
             // log the results
             Log::info("Backpack\BackupManager -- new backup started from admin interface \r\n" . $output);
