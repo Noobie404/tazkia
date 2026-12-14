@@ -648,6 +648,131 @@ class ContactController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
+    /**
+     * Print a PDF of all due / partially paid sell invoices of a contact.
+     */
+    public function getDueInvoicesPdf($id)
+    {
+        if (!auth()->user()->can('customer.view') && !auth()->user()->can('customer.view_own')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $business_id = request()->session()->get('user.business_id');
+        $contact = Contact::where('business_id', $business_id)->findOrFail($id);
+
+        if (!auth()->user()->can('customer.view') && auth()->user()->can('customer.view_own')) {
+            if ($contact->created_by != auth()->user()->id) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
+        $start_date = request()->input('start_date');
+        $end_date = request()->input('end_date');
+
+        $query = Transaction::where('transactions.business_id', $business_id)
+            ->where('transactions.contact_id', $contact->id)
+            ->where('transactions.type', 'sell')
+            ->where('transactions.status', 'final')
+            ->whereIn('transactions.payment_status', ['due', 'partial'])
+            ->select(
+                'transactions.id',
+                'transactions.invoice_no',
+                'transactions.transaction_date',
+                'transactions.payment_status',
+                'transactions.final_total',
+                'transactions.pay_term_number',
+                'transactions.pay_term_type',
+                DB::raw('(SELECT COALESCE(SUM(IF(TP.is_return = 1, -1 * TP.amount, TP.amount)), 0)
+                    FROM transaction_payments AS TP WHERE TP.transaction_id = transactions.id) as total_paid')
+            )
+            ->orderBy('transactions.transaction_date', 'asc');
+
+        if (!empty($start_date) && !empty($end_date)) {
+            $query->whereDate('transactions.transaction_date', '>=', $start_date)
+                ->whereDate('transactions.transaction_date', '<=', $end_date);
+        }
+
+        $invoices = $query->get();
+        foreach ($invoices as $invoice) {
+            $invoice->due = $invoice->final_total - $invoice->total_paid;
+        }
+        $invoices = $invoices->filter(function ($invoice) {
+            return $invoice->due > 0;
+        });
+
+        $totals = [
+            'final_total' => $invoices->sum('final_total'),
+            'total_paid' => $invoices->sum('total_paid'),
+            'due' => $invoices->sum('due'),
+        ];
+
+        //Header (logo + address) same as the sale invoice: use the location of the latest sale
+        $location_id = Transaction::where('business_id', $business_id)
+            ->where('contact_id', $contact->id)
+            ->where('type', 'sell')
+            ->latest('transaction_date')
+            ->value('location_id');
+        $location = !empty($location_id) ? BusinessLocation::find($location_id) : null;
+        if (empty($location)) {
+            $location = BusinessLocation::where('business_id', $business_id)->first();
+        }
+        $invoice_layout = !empty($location->invoice_layout_id) ? \App\InvoiceLayout::find($location->invoice_layout_id) : null;
+
+        $logo = null;
+        if (!empty($invoice_layout) && $invoice_layout->show_logo != 0 && !empty($invoice_layout->logo)
+            && file_exists(public_path('uploads/invoice_logos/' . $invoice_layout->logo))) {
+            $logo = public_path('uploads/invoice_logos/' . $invoice_layout->logo);
+            //mPDF turns webp into jpg (transparent background becomes black): convert to png instead
+            if (strtolower(pathinfo($logo, PATHINFO_EXTENSION)) == 'webp' && function_exists('imagecreatefromwebp')) {
+                $img = @imagecreatefromwebp($logo);
+                if ($img) {
+                    imagesavealpha($img, true);
+                    ob_start();
+                    imagepng($img);
+                    $logo = 'data:image/png;base64,' . base64_encode(ob_get_clean());
+                    imagedestroy($img);
+                }
+            }
+        }
+
+        $location_contact = [];
+        if (!empty($location)) {
+            if (empty($invoice_layout) || $invoice_layout->show_mobile_number == 1) {
+                $location_contact[] = $location->mobile;
+            }
+            if (empty($invoice_layout) || $invoice_layout->show_alternate_number == 1) {
+                $location_contact[] = $location->alternate_number;
+            }
+            if (empty($invoice_layout) || $invoice_layout->show_email == 1) {
+                $location_contact[] = $location->email;
+            }
+        }
+        $location_contact = array_filter($location_contact);
+        $client_id_label = !empty($invoice_layout->client_id_label) ? $invoice_layout->client_id_label : 'Customer Id';
+
+        $html = view('contact.due_invoices_pdf')
+            ->with(compact('contact', 'invoices', 'totals', 'start_date', 'end_date', 'location', 'logo', 'location_contact', 'client_id_label'))
+            ->render();
+
+        //Same settings as getMpdf(), with room at the bottom for the signature footer
+        $mpdf = new \Mpdf\Mpdf(['tempDir' => public_path('uploads/temp'),
+            'mode' => 'utf-8',
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
+            'autoVietnamese' => true,
+            'autoArabic' => true,
+            'useSubstitutions' => true,
+            'margin_bottom' => 35,
+            'margin_footer' => 12,
+        ]);
+        $mpdf->SetTitle('Due Invoices - ' . $contact->name);
+        $mpdf->WriteHTML($html);
+        //Set after the content so the signatures print only at the bottom of the last page
+        $mpdf->SetHTMLFooter(view('contact.due_invoices_pdf_footer')->render());
+        $mpdf->Output('due-invoices-' . $contact->id . '.pdf', 'I');
+        exit;
+    }
+
     public function show($id)
     {
         if (!auth()->user()->can('supplier.view') && !auth()->user()->can('customer.view') && !auth()->user()->can('customer.view_own') && !auth()->user()->can('supplier.view_own')) {
@@ -683,13 +808,17 @@ class ContactController extends Controller
         $contact_view_tabs = $this->moduleUtil->getModuleData('get_contact_view_tabs');
         $employees = Employee::forDropdownByRegionFormated();
 
+        //Sales tab filters
+        $employeess = Employee::forDropdown();
+        $region = Region::forDropdown();
+
         $activities = Activity::forSubject($contact)
            ->with(['causer', 'subject'])
            ->latest()
            ->get();
         
         return view('contact.show')
-             ->with(compact('contact', 'reward_enabled', 'contact_dropdown', 'business_locations', 'view_type', 'contact_view_tabs', 'activities','employees'));
+             ->with(compact('contact', 'reward_enabled', 'contact_dropdown', 'business_locations', 'view_type', 'contact_view_tabs', 'activities','employees','employeess','region'));
     }
 
     /**

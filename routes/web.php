@@ -79,6 +79,7 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/contacts/update-status/{id}', 'ContactController@updateStatus');
     Route::get('/contacts/stock-report/{supplier_id}', 'ContactController@getSupplierStockReport');
     Route::get('/contacts/ledger', 'ContactController@getLedger');
+    Route::get('/contacts/{id}/due-invoices-pdf', 'ContactController@getDueInvoicesPdf');
     Route::post('/contacts/send-ledger', 'ContactController@sendLedger');
     Route::get('/contacts/import', 'ContactController@getImportContacts')->name('contacts.import');
     Route::post('/contacts/import', 'ContactController@postImportContacts');

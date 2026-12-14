@@ -28,7 +28,7 @@
             <span class="input-group-addon">
                 <i class="fa fa-user"></i>
             </span>
-            {!! Form::select('sell_list_filter_employee_id', $employeess ?? [], null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+            {!! Form::select('sell_list_filter_employee_id', $employeess ?? [], null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('messages.please_select'), 'required']); !!}
         </div>
     </div>
 </div>
@@ -39,7 +39,7 @@
             <span class="input-group-addon">
                 <i class="fa fa-user"></i>
             </span>
-            {!! Form::select('sell_list_filter_region_id', $region ?? [], null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+            {!! Form::select('sell_list_filter_region_id', $region ?? [], null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('messages.please_select'), 'required']); !!}
         </div>
     </div>
 </div>

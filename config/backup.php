@@ -75,6 +75,15 @@ return [
      * You can also use your own notification classes, just make sure the class is named after one of
      * the `Spatie\Backup\Events` classes.
      */
+    /*
+     * Daily database-only backup sent by email (php artisan backup:email-db).
+     * BACKUP_MAIL_TO can hold several addresses separated by commas.
+     */
+    'email_backup' => [
+        'to' => env('BACKUP_MAIL_TO'),
+        'max_attachment_mb' => env('BACKUP_MAIL_MAX_MB', 20),
+    ],
+
     'notifications' => [
 
         'notifications' => [

@@ -14,7 +14,7 @@ $('#sell_list_filter_date_range').on('cancel.daterangepicker', function(ev, pick
     sell_table.ajax.reload();
 });
 
-$(document).on('change', '#sell_list_filter_location_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status',  function() {
+$(document).on('change', '#sell_list_filter_location_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status, #sale_filter_credit_type, #sell_list_filter_employee_id, #sell_list_filter_region_id',  function() {
     sell_table.ajax.reload();
 });
 
@@ -58,6 +58,16 @@ sell_table = $('#sell_table').DataTable({
 
                 if($('#shipping_status').length) {
                     d.shipping_status = $('#shipping_status').val();
+                }
+
+                if($('#sale_filter_credit_type').length) {
+                    d.sale_filter_credit_type = $('#sale_filter_credit_type').val();
+                }
+                if($('#sell_list_filter_employee_id').length) {
+                    d.employee_id = $('#sell_list_filter_employee_id').val();
+                }
+                if($('#sell_list_filter_region_id').length) {
+                    d.region_id = $('#sell_list_filter_region_id').val();
                 }
 
                 if($('#only_subscriptions').length && $('#only_subscriptions').is(':checked')) {

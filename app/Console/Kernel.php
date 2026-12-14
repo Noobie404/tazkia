@@ -29,7 +29,13 @@ class Kernel extends ConsoleKernel
 
         if ($env === 'live') {
             //Scheduling backup, specify the time when the backup will get cleaned & time when it will run.
+            $schedule->command('backup:clean')->dailyAt('23:40');
             $schedule->command('backup:run')->dailyAt('23:50');
+
+            //Database-only backup sent by email, only when an address is configured
+            if (!empty(config('backup.email_backup.to'))) {
+                $schedule->command('backup:email-db')->dailyAt('23:55');
+            }
 
             //Schedule to create recurring invoices
             $schedule->command('pos:generateSubscriptionInvoices')->dailyAt('23:30');

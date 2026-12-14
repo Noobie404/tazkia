@@ -48,6 +48,12 @@ return [
             'root' => public_path('uploads'),
         ],
 
+        //Private disk for database/file backups (not reachable from the web)
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

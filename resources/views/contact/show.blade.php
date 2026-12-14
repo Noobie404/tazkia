@@ -225,6 +225,11 @@
                                 <div class="col-md-12">
                                     @component('components.widget')
                                         @include('sell.partials.sell_list_filters', ['only' => ['sell_list_filter_payment_status', 'sell_list_filter_date_range', 'only_subscriptions']])
+                                        <div class="col-md-12">
+                                            <button type="button" class="btn btn-danger btn-sm print_due_invoices_pdf pull-right" data-href="{{action('ContactController@getDueInvoicesPdf', [$contact->id])}}">
+                                                <i class="fas fa-file-pdf"></i> Due Invoices PDF
+                                            </button>
+                                        </div>
                                     @endcomponent
                                 </div>
                             </div>
@@ -250,6 +255,11 @@
                                 <div class="col-md-12">
                                     @component('components.widget')
                                         @include('sell.partials.sell_list_filters', ['only' => ['sell_list_filter_payment_status', 'sell_list_filter_date_range', 'only_subscriptions']])
+                                        <div class="col-md-12">
+                                            <button type="button" class="btn btn-danger btn-sm print_due_invoices_pdf pull-right" data-href="{{action('ContactController@getDueInvoicesPdf', [$contact->id])}}">
+                                                <i class="fas fa-file-pdf"></i> Due Invoices PDF
+                                            </button>
+                                        </div>
                                     @endcomponent
                                 </div>
                             </div>
@@ -497,6 +507,15 @@ $(document).on('click', '#send_ledger', function() {
     });
 })
 
+$(document).on('click', '.print_due_invoices_pdf', function() {
+    var url = $(this).data('href');
+    var picker = $('#sell_list_filter_date_range').data('daterangepicker');
+    if ($('#sell_list_filter_date_range').val() && picker) {
+        url += '?start_date=' + picker.startDate.format('YYYY-MM-DD') + '&end_date=' + picker.endDate.format('YYYY-MM-DD');
+    }
+    window.open(url);
+});
+
 $(document).on('click', '#print_ledger_pdf', function() {
     var start_date = $('#ledger_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
     var end_date = $('#ledger_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
@@ -506,8 +525,12 @@ $(document).on('click', '#print_ledger_pdf', function() {
 });
 
 </script>
-@include('sale_pos.partials.customer_sale_table_javascript')
-@include('sale_pos.partials.sale_table_javascript')
+@if(in_array($contact->type, ['customer']))
+    @include('sale_pos.partials.customer_sale_table_javascript')
+@endif
+@if(in_array($contact->type, ['both']))
+    @include('sale_pos.partials.sale_table_javascript')
+@endif
 <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
 @if(in_array($contact->type, ['both', 'supplier']))
     <script src="{{ asset('js/purchase.js?v=' . $asset_v) }}"></script>
