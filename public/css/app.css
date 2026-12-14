@@ -572,6 +572,19 @@ tr.details td.details-control {
 .icheckbox_square-blue, .iradio_square-blue{
     margin-right: 10px;
 }
+/* iCheck sprite: blue@2x.png is missing, so high-DPI screens (Chrome with display
+   scaling) showed no checkbox at all. Use the 1x sprite for every screen; it lives in
+   public/img (tracked in git) because public/images is not deployed. */
+.icheckbox_square-blue, .iradio_square-blue {
+    background-image: url('/img/icheck/square-blue.png') !important;
+    background-size: 240px 24px !important;
+}
+@media (-o-min-device-pixel-ratio: 5/4), (-webkit-min-device-pixel-ratio: 1.25), (min-resolution: 120dpi), (min-resolution: 1.25dppx) {
+    .icheckbox_square-blue, .iradio_square-blue {
+        background-image: url('/img/icheck/square-blue.png') !important;
+        background-size: 240px 24px !important;
+    }
+}
 .header-right-div{
     right: 10px;
     float: right;
