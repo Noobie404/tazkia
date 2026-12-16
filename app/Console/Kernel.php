@@ -29,8 +29,9 @@ class Kernel extends ConsoleKernel
 
         if ($env === 'live') {
             //Scheduling backup, specify the time when the backup will get cleaned & time when it will run.
-            //Daily full backup: kept on the Backup page (newest 2 only) and emailed to BACKUP_MAIL_TO
-            $schedule->command('backup:daily')->dailyAt(config('backup.email_backup.time', '12:00'));
+            //Daily backup (backup:daily) is NOT scheduled here: run it straight from a server
+            //cron job, e.g. "1 0 * * * cd /path/to/app && php artisan backup:daily", so the
+            //cron job is the only place that sets its time.
 
             //Schedule to create recurring invoices
             $schedule->command('pos:generateSubscriptionInvoices')->dailyAt('23:30');
