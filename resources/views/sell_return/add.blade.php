@@ -103,7 +103,7 @@
 				                  	- {{ $sell_line->variations->name}}
 				                 	@endif
 								</td>
-								<td>{{ $sell_line->product->size->name }}</td>
+								<td>{{ $sell_line->product->size->name ?? '' }}</td>
 								<td>{{ $sell_line->product->pack->name ?? '' }}</td>
 				              	<td><span class="display_currency" data-currency_symbol="false">{{ $sell_line->unit_price_before_discount }}</span></td>
 				              	<td>{{ $sell_line->formatted_qty }}</td>
