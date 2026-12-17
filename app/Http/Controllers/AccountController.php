@@ -802,7 +802,8 @@ class AccountController extends Controller
                     'c.supplier_business_name as payment_for_business_name'
                     ])
                  ->groupBy('account_transactions.id')
-                 ->orderBy('account_transactions.operation_date', 'asc');
+                 ->orderBy('account_transactions.operation_date', 'asc')
+                 ->orderBy('account_transactions.id', 'asc');
             if (!empty(request()->input('type'))) {
                 $accounts->where('account_transactions.type', request()->input('type'));
             }
@@ -863,9 +864,16 @@ class AccountController extends Controller
                 ->addColumn('debit', '@if($type == "debit")<span class="debit" data-orig-value="{{$amount}}">@format_currency_wo_symbol($amount)</span>@endif')
                 ->addColumn('credit', '@if($type == "credit")<span class="debit" data-orig-value="{{$amount}}">@format_currency_wo_symbol($amount)</span>@endif')
                 ->addColumn('balance', function ($row) {      
+                    //Running balance up to and including this row (same date/time ordered by id)
                     $balance = AccountTransaction::where('account_id', 
                                         $row->account_id)
-                                    ->where('operation_date', '<=', $row->operation_date)
+                                    ->where(function ($q) use ($row) {
+                                        $q->where('operation_date', '<', $row->operation_date)
+                                            ->orWhere(function ($q2) use ($row) {
+                                                $q2->where('operation_date', $row->operation_date)
+                                                    ->where('id', '<=', $row->id);
+                                            });
+                                    })
                                     ->whereNull('deleted_at')
                                     ->select(DB::raw("SUM(IF(type='credit', amount, -1 * amount)) as balance"))
                                     ->first()->balance;
@@ -880,7 +888,13 @@ class AccountController extends Controller
                                         'A.id'
                                     )
                                     ->where('A.business_id', $business_id)
-                                    ->where('operation_date', '<=', $row->operation_date)
+                                    ->where(function ($q) use ($row) {
+                                        $q->where('account_transactions.operation_date', '<', $row->operation_date)
+                                            ->orWhere(function ($q2) use ($row) {
+                                                $q2->where('account_transactions.operation_date', $row->operation_date)
+                                                    ->where('account_transactions.id', '<=', $row->id);
+                                            });
+                                    })
                                     ->whereNull('account_transactions.deleted_at')
                                     ->select(DB::raw("SUM(IF(type='credit', amount, -1 * amount)) as balance"));
 
