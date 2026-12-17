@@ -318,8 +318,9 @@ class AccountController extends Controller
                                 'c.supplier_business_name as payment_for_business_name'
                             ])
                              ->groupBy('account_transactions.id')
-                             //->orderBy('account_transactions.id', 'asc')
-                             ->orderBy('account_transactions.operation_date', 'asc');
+                             //Same order as the running balance below: date/time, then entry order
+                             ->orderBy('account_transactions.operation_date', 'asc')
+                             ->orderBy('account_transactions.id', 'asc');
             if (!empty(request()->input('type'))) {
                 $accounts->where('account_transactions.type', request()->input('type'));
             }
@@ -343,11 +344,21 @@ class AccountController extends Controller
                                 return '';
                             })
                             ->addColumn('balance', function ($row) use ($bal_before_start_date, $start_date) {
-                                //TODO:: Need to fix same balance showing for transactions having same operation date
-                                $current_bal = AccountTransaction::where('account_id', 
-                                                    $row->account_id)
+                                //Running balance up to and including this row. Rows on the same
+                                //date/time are ordered by id, so each gets its own balance.
+                                $current_bal_query = AccountTransaction::where('account_id', $row->account_id)
                                                 ->where('operation_date', '>=', $start_date)
-                                                ->where('operation_date', '<=', $row->operation_date)
+                                                ->where(function ($q) use ($row) {
+                                                    $q->where('operation_date', '<', $row->operation_date)
+                                                        ->orWhere(function ($q2) use ($row) {
+                                                            $q2->where('operation_date', $row->operation_date)
+                                                                ->where('id', '<=', $row->id);
+                                                        });
+                                                });
+                                if (!empty(request()->input('type'))) {
+                                    $current_bal_query->where('type', request()->input('type'));
+                                }
+                                $current_bal = $current_bal_query
                                                 ->select(DB::raw("SUM(IF(type='credit', amount, -1 * amount)) as balance"))
                                                 ->first()->balance;
                                 $bal = $bal_before_start_date + $current_bal;
@@ -782,6 +793,7 @@ class AccountController extends Controller
                     'account_transactions.id',
                     'A.name as account_name',
                     'TP.payment_ref_no as payment_ref_no',
+                    'TP.id as tp_id',
                     'TP.is_advance',
                     'account_transactions.account_id',
                     DB::raw("CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by"),
@@ -931,7 +943,7 @@ class AccountController extends Controller
             }
         }
 
-        if (!empty($row->payment_ref_no)) {
+        if (!empty($row->payment_ref_no) && !empty($row->tp_id)) {
             if (!empty($details)) {
                 $details .= '<br/>';
             }
