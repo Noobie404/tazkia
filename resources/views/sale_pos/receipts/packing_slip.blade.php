@@ -396,17 +396,17 @@
 							<td class="text-left">{{ $line['pack'] }}</td>
 							<td class="text-center">
 								{{-- {{$line['quantity']}}  --}}
-								@foreach ($line['lot_array_list']['quantity'] as $lot_no)
+								@foreach ($line['lot_array_list']['quantity'] ?? [] as $lot_no)
 									{{ $lot_no }}<br>
 								@endforeach
 							</td>
 							<td class="text-left">
-								@foreach ($line['lot_array_list']['lot_number'] as $lot_no)
+								@foreach ($line['lot_array_list']['lot_number'] ?? [] as $lot_no)
 									{{ $lot_no }}<br>
 								@endforeach
 							</td>
 							<td class="text-left">
-								@foreach ($line['lot_array_list']['exp_date'] as $exp_date)
+								@foreach ($line['lot_array_list']['exp_date'] ?? [] as $exp_date)
 									{{ $exp_date }}<br>
 								@endforeach
 							</td>
@@ -499,17 +499,17 @@
 							<td class="text-left">{{ $line['pack'] }}</td>
 							<td class="text-center">
 								{{-- {{$line['quantity']}}  --}}
-								@foreach ($line['lot_array_list']['quantity'] as $lot_no)
+								@foreach ($line['lot_array_list']['quantity'] ?? [] as $lot_no)
 									{{ $lot_no }}<br>
 								@endforeach
 							</td>
 							<td class="text-left">
-								@foreach ($line['lot_array_list']['lot_number'] as $lot_no)
+								@foreach ($line['lot_array_list']['lot_number'] ?? [] as $lot_no)
 									{{ $lot_no }}<br>
 								@endforeach
 							</td>
 							<td class="text-left">
-								@foreach ($line['lot_array_list']['exp_date'] as $exp_date)
+								@foreach ($line['lot_array_list']['exp_date'] ?? [] as $exp_date)
 									{{ $exp_date }}<br>
 								@endforeach
 							</td>

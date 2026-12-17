@@ -2183,10 +2183,14 @@ class TransactionUtil extends Util
                     // @if( session()->get('business.enable_product_expiry') == 1 && !empty($line->sell_line_purchase_lines->purchase_line->exp_date))
                     // ({{@format_date($line->sell_line_purchase_lines->purchase_line->exp_date)}}) --}}
                 }
-            }else{
+            }
+            //No stock allocation for this line (e.g. not stock-managed product or not a final sale):
+            //fall back to the line itself so receipts/packing slip always get lot_number, quantity, exp_date
+            if (empty($lot_array_list['lot_number'])) {
+                $lot_array_list = [];
                 $lot_array_list['lot_number'][] = $line->lot_details->lot_number ?? '------';
-                $lot_array_list['quantity'][] = (int)$item->quantity ?? '---';
-                $lot_array_list['exp_date'][] = isset($item->lot_details->exp_date) ? $this->format_date($item->lot_details->exp_date, false, $business_details) : '-----';
+                $lot_array_list['quantity'][] = (int) $line->quantity;
+                $lot_array_list['exp_date'][] = !empty($line->lot_details->exp_date) ? $this->format_date($line->lot_details->exp_date, false, $business_details) : '-----';
 
                 // {{ $line->lot_details->lot_number ?? '--' }}
                 // @if( session()->get('business.enable_product_expiry') == 1 && !empty($line->lot_details->exp_date))
