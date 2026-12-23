@@ -189,7 +189,10 @@ class ReportController extends Controller
         //Return the details in ajax call
         if ($request->ajax()) {
             $contacts = Contact::where('contacts.business_id', $business_id)
-                ->join('transactions AS t', 'contacts.id', '=', 't.contact_id')
+                ->join('transactions AS t', function ($join) {
+                        //Skip deleted transactions so they don't count in the due
+                        $join->on('contacts.id', '=', 't.contact_id')->whereNull('t.deleted_at');
+                    })
                 ->active()
                 ->groupBy('contacts.id')
                 ->select(

@@ -4417,7 +4417,10 @@ class TransactionUtil extends Util
         }
 
         $query = Contact::where('contacts.id', $input['contact_id'])
-            ->leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id');
+            ->leftjoin('transactions AS t', function ($join) {
+                        //Skip deleted transactions so they don't count in the due
+                        $join->on('contacts.id', '=', 't.contact_id')->whereNull('t.deleted_at');
+                    });
 
         //Exclude transaction id if update transaction
         if (!empty($exclude_transaction_id)) {

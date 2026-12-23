@@ -891,7 +891,10 @@ class TransactionPaymentController extends Controller
 
             $due_payment_type = request()->input('type');
             $query = Contact::where('contacts.id', $contact_id)
-                            ->leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id');
+                            ->leftjoin('transactions AS t', function ($join) {
+                        //Skip deleted transactions so they don't count in the due
+                        $join->on('contacts.id', '=', 't.contact_id')->whereNull('t.deleted_at');
+                    });
             if ($due_payment_type == 'purchase') {
                 $query->select(
                     DB::raw("SUM(IF(t.type = 'purchase', final_total, 0)) as total_purchase"),

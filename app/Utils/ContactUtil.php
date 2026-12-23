@@ -87,7 +87,10 @@ class ContactUtil extends Util
     {
         $contact = Contact::where('contacts.id', $contact_id)
                     ->where('contacts.business_id', $business_id)
-                    ->leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id')
+                    ->leftjoin('transactions AS t', function ($join) {
+                        //Skip deleted transactions so they don't count in the due
+                        $join->on('contacts.id', '=', 't.contact_id')->whereNull('t.deleted_at');
+                    })
                     ->with(['business'])
                     ->select(
                         DB::raw("SUM(IF(t.type = 'purchase', final_total, 0)) as total_purchase"),
@@ -213,7 +216,10 @@ class ContactUtil extends Util
     
     public function getContactQuery($business_id, $type, $contact_ids = [])
     {
-        $query = Contact::leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id')
+        $query = Contact::leftjoin('transactions AS t', function ($join) {
+                        //Skip deleted transactions so they don't count in the due
+                        $join->on('contacts.id', '=', 't.contact_id')->whereNull('t.deleted_at');
+                    })
                     ->leftjoin('customer_groups AS cg', 'contacts.customer_group_id', '=', 'cg.id')
                     ->where('contacts.business_id', $business_id);
 
