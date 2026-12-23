@@ -1,160 +1,92 @@
 <!-- business information here -->
+{{-- Sale invoice, "A1 Light" design: compact header with an angled pale panel, navy #1b2f5b + gold #b98a2e accents,
+     light fills only (low ink). Prints on A4. --}}
 <style>
-	/* Clean minimal invoice design: navy #1d3461, muted text #6b7280, lines #d9dee7 */
-	/* A4 = 297mm; minus 2 x 10mm page margin = 277mm printable */
-	.section_print_section { height: 272mm; color: #1f2430; }
-	.section_height { height: 242mm; }
+	.section_print_section { min-height: 276mm; display: flex; flex-direction: column; color: #1c2333 !important; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 11.5px; line-height: 1.35; }
+	.section_print_section .section_height { flex: 1 0 auto; }
+	.section_print_section .row { margin-left: 0; margin-right: 0; }
+	.section_print_section [class*="col-xs-"] { padding-left: 0; padding-right: 0; }
 
-	/* header */
-	.inv-header { padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid #d9dee7; }
-	.inv-company { font-size: 11px; line-height: 1.35; color: #374151; padding-top: 0; margin: 0; }
-	.inv-header img { max-height: 16mm; width: auto !important; height: auto !important; }
+	/* header: logo left, angled panel with INVOICE + number right */
+	.inv-head { position: relative; height: 21mm; margin-bottom: 4mm; }
+	.inv-head .inv-logo { position: absolute; left: 0; top: 1.5mm; height: 13mm; width: auto; max-width: 85mm; }
+	.inv-head .inv-shop { position: absolute; left: 0; top: 3mm; font-size: 18px; font-weight: 700; color: #1b2f5b !important; }
+	.inv-head svg { position: absolute; right: 0; top: 0; width: 92mm; height: 21mm; }
+	.inv-head .inv-ttl { position: absolute; right: 4mm; top: 2mm; text-align: right; color: #1b2f5b !important; }
+	.inv-head .inv-ttl b { color: #1b2f5b !important; display: block; font-size: 25px; font-weight: 800; letter-spacing: .04em; line-height: 1.1; }
+	.inv-head .inv-ttl span { font-size: 12px; font-weight: 700; color: #8f6717 !important; }
 
-	/* bill to / ship to / invoice boxes */
-	.inv-parties { display: flex; margin-bottom: 8px; }
-	.inv-parties > [class*="col-"] { display: flex; }
-	.inv-box { width: 100%; padding: 0; font-size: 11.5px; line-height: 1.35; }
-	.inv-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #1d3461; margin-bottom: 3px; }
-	.inv-name { font-weight: 700; font-size: 13px; color: #1d3461; }
-	.inv-title { font-size: 18px; font-weight: 700; color: #1d3461; margin: 0 0 4px 0; line-height: 1.1; }
-	.inv-kv { width: 100%; font-size: 11.5px; }
-	.inv-kv td { padding: 0; vertical-align: top; line-height: 1.35; }
-	.inv-kv td:first-child { color: #6b7280; white-space: nowrap; padding-right: 10px; width: 1%; }
+	/* bill to / ship to / invoice details */
+	.inv-parties { display: flex; gap: 6mm; margin-bottom: 4mm; }
+	.inv-parties > div { flex: 1.15 1 0; min-width: 0; }
+	.inv-parties > div.inv-ship { flex: 1 1 0; }
+	.inv-parties > div.inv-meta { flex: 1.1 1 0; }
+	.inv-lab { font-size: 11px; font-weight: 700; color: #b98a2e !important; margin-bottom: 1px; }
+	.inv-name { font-weight: 700; font-size: 14px; color: #1b2f5b !important; }
+	.inv-kv { width: 100%; }
+	.inv-kv td { padding: 0 0 1px 0; vertical-align: top; }
+	.inv-kv td:first-child { color: #5d6679 !important; white-space: nowrap; padding-right: 4mm; width: 1%; }
 	.inv-kv td:last-child { font-weight: 600; }
 
 	/* items table */
-	.table-classic { margin-bottom: 0px; }
-	.table-classic > thead > tr > th { color: #1d3461 !important; background: none !important; font-size: 10px !important; font-weight: 700; font-style: normal; text-transform: uppercase; letter-spacing: .02em; padding: 4px 6px !important; border: none !important; border-top: 2px solid #1d3461 !important; border-bottom: 2px solid #1d3461 !important; }
-	.table-classic > tbody > tr > td { font-size: 11.5px !important; line-height: 1.3; padding: 3px 6px !important; border: none !important; border-bottom: 1px solid #d9dee7 !important; }
-	.table-classic > tfoot > tr > td { font-size: 11.5px !important; padding: 3px 6px !important; border: none !important; border-bottom: 2px solid #1d3461 !important; }
+	.table-classic { margin-bottom: 0 !important; }
+	.table-classic > thead > tr > th { background: #e9eef7 !important; color: #1b2f5b !important; font-size: 10.5px !important; font-weight: 700 !important; font-style: normal; padding: 5px 6px !important; border: none !important; }
+	.table-classic > tbody > tr > td { font-size: 11.5px !important; line-height: 1.3; padding: 3.5px 6px !important; border: none !important; }
+	.table-classic > tbody > tr:nth-child(even) > td { background: #f1f4f9 !important; }
+	.table-classic > tfoot > tr > td { font-size: 11.5px !important; padding: 4px 6px !important; border: none !important; border-top: 2px solid #b98a2e !important; }
 
 	/* totals */
-	.inv-words { font-size: 11.5px; padding-top: 6px; }
-	.inv-words b { color: #1d3461; }
-	.inv-all-due { font-size: 11.5px; margin-top: 6px; }
-	.inv-all-due b { font-size: 15px; color: #1d3461; }
-	.table-classic-subtotal { font-size: 11.5px !important; margin-top: 4px; margin-bottom: 0; }
-	.table-classic-subtotal > tbody > tr > td { border: none !important; border-bottom: 1px dashed #d9dee7 !important; padding: 2px 6px !important; }
+	.inv-sum { margin-top: 3mm; display: flex; flex-wrap: wrap; align-items: flex-start; }
+	.inv-sum:before, .inv-sum:after { display: none !important; }
+	.inv-sum > .col-xs-8 { float: none; flex: 1 1 0; width: auto; padding-right: 8mm; }
+	.inv-sum > .col-xs-4 { float: none; flex: 0 0 82mm; width: 82mm; }
+	.inv-sum > .col-xs-12, .inv-sum > .col-md-12 { float: none; flex: 0 0 100%; }
+	.inv-words { font-size: 11.5px; }
+	.inv-all-due { font-size: 15px; font-weight: 700; }
+	.table-classic-subtotal { font-size: 11.5px !important; margin-bottom: 0 !important; }
+	.table-classic-subtotal > tbody > tr > td { border: none !important; padding: 2px 8px !important; }
 	.table-classic-subtotal > tbody > tr > td.text-right { font-weight: 600; }
-	.table-classic-subtotal > tbody > tr.inv-due > td { font-size: 15px; color: #1d3461; border-bottom: none !important; border-top: 2px solid #1d3461 !important; padding-top: 4px !important; }
+	.table-classic-subtotal > tbody > tr.inv-due > td { background: #e9eef7 !important; color: #1b2f5b !important; font-weight: 700; padding: 7px 8px !important; vertical-align: middle; }
+	.table-classic-subtotal > tbody > tr.inv-due > td:first-child { border-left: 4px solid #b98a2e !important; font-size: 12px; }
+	.table-classic-subtotal > tbody > tr.inv-due > td.text-right { font-size: 18px; font-weight: 800; }
 
-	/* signatures + note */
-	.dashed_line { height: 1px; background: #9ca3af !important; width: 160px; margin: auto; margin-bottom: 4px; }
-	.inv-sign { font-size: 11px; color: #6b7280; }
-	.inv-note { font-size: 11px; color: #6b7280; font-style: italic; margin-top: 6px; }
+	/* signatures, note, contact strip */
+	.inv-foot { margin-top: 10mm; }
+	.inv-signs { display: flex; justify-content: space-between; padding: 0 4mm; }
+	.inv-signs div { width: 52mm; border-top: 1px solid #8993a8; padding-top: 4px; text-align: center; color: #5d6679 !important; font-size: 11px; }
+	.inv-note { text-align: center; color: #5d6679 !important; font-size: 11px; margin: 4mm 0 3mm; }
+	.inv-strip { position: relative; background: #e9eef7 !important; border-top: 3px solid #b98a2e; color: #1b2f5b !important; font-size: 10.5px; display: flex; justify-content: space-between; gap: 4mm; padding: 2.4mm 10mm 2.4mm 4mm; }
+	.inv-strip > span { white-space: nowrap; }
+	.inv-strip > span:first-child { white-space: normal; flex: 1 1 auto; }
+	.inv-strip:after { content: ""; position: absolute; right: 0; top: -3px; bottom: 0; width: 5mm; background: #b98a2e; clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%); }
 </style>
 <style type="text/css" media="print">
 	@media print {
 		/* Always print the invoice on A4 (overrides the 3.1in receipt size set on the POS screen) */
 		@page {
 			size: A4 portrait;
-			margin: 10mm 12mm;
+			margin: 8mm 10mm;
 		}
-	}
-	@media print {
-		/* .table-classic th{ background-color: #C0C0C0 !important;color: #000000;font-weight: 600;font-style: italic; } */
 		* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 	}
 </style>
 <div class="section_print_section">
 	<div class="section_height">
-		<div class="row inv-header" style="margin-top: 0px">
-			<!-- Logo -->
+		<div class="inv-head">
 			@if(!empty($receipt_details->logo))
-			<div class="col-xs-6">
-				<img style="height: 75%; width: 75%;float: left;" src="{{$receipt_details->logo}}" class="img img-responsive center-block">
-			</div>
+				<img src="{{$receipt_details->logo}}" class="inv-logo" alt="">
+			@elseif(!empty($receipt_details->display_name))
+				<div class="inv-shop">{{$receipt_details->display_name}}</div>
 			@endif
-	
-			<!-- Header text -->
-			{{-- @if(!empty($receipt_details->header_text))
-				<div class="col-xs-12">
-					{!! $receipt_details->header_text !!}
-				</div>
-			@endif --}}
-			<!-- business information here -->
-			<div class="col-xs-6 text-right @if(empty($receipt_details->logo)) col-xs-offset-6 @endif">
-				{{-- <h2 class="text-center">
-					<!-- Shop & Location Name  -->
-					@if(!empty($receipt_details->display_name))
-						{{$receipt_details->display_name}}
-					@endif
-				</h2> --}}
-	
-				<!-- Address -->
-				<p class="text-right inv-company">
-				@if(!empty($receipt_details->landmark))
-					{!! $receipt_details->landmark !!}
-				@endif
-				@if(!empty($receipt_details->state))
-					<br>{!! $receipt_details->state !!}
-				@endif
-				@if(!empty($receipt_details->city))
-					<br>{!! $receipt_details->city !!}
-				@endif
-				@if(!empty($receipt_details->zip_code))
-					{!! $receipt_details->zip_code !!}
-				@endif
-				@if(!empty($receipt_details->country))
-					<br>{!! $receipt_details->country !!}
-				@endif
-				@if(!empty($receipt_details->contact))
-					<br/>{!! $receipt_details->contact !!}
-				@endif	
-				@if(!empty($receipt_details->contact) && !empty($receipt_details->website))
-					, 
-				@endif
-				@if(!empty($receipt_details->website))
-					{{ $receipt_details->website }}
-				@endif
-				@if(!empty($receipt_details->location_custom_fields))
-					<br>{{ $receipt_details->location_custom_fields }}
-				@endif
-				</p>
-				<p>
-				@if(!empty($receipt_details->sub_heading_line1))
-					{{ $receipt_details->sub_heading_line1 }}
-				@endif
-				@if(!empty($receipt_details->sub_heading_line2))
-					<br>{{ $receipt_details->sub_heading_line2 }}
-				@endif
-				@if(!empty($receipt_details->sub_heading_line3))
-					<br>{{ $receipt_details->sub_heading_line3 }}
-				@endif
-				@if(!empty($receipt_details->sub_heading_line4))
-					<br>{{ $receipt_details->sub_heading_line4 }}
-				@endif		
-				@if(!empty($receipt_details->sub_heading_line5))
-					<br>{{ $receipt_details->sub_heading_line5 }}
-				@endif
-				</p>
-				<p>
-				@if(!empty($receipt_details->tax_info1))
-					<b>{{ $receipt_details->tax_label1 }}</b> {{ $receipt_details->tax_info1 }}
-				@endif
-	
-				@if(!empty($receipt_details->tax_info2))
-					<b>{{ $receipt_details->tax_label2 }}</b> {{ $receipt_details->tax_info2 }}
-				@endif
-				</p>
-				<!-- Invoice  number, Date  -->
+			<svg viewBox="0 0 92 21" preserveAspectRatio="none"><path d="M0 0H5.5L18 21H12.5Z" fill="#b98a2e"/><path d="M8 0H92V21H20.5Z" fill="#e9eef7"/></svg>
+			<div class="inv-ttl">
+				<b>INVOICE</b>
+				<span>{!! !empty($receipt_details->invoice_no_prefix) ? $receipt_details->invoice_no_prefix : 'No.' !!} {{$receipt_details->invoice_no}}</span>
 			</div>
 		</div>
-		{{-- @if (isset($receipt_details->pay_term_type) && isset($receipt_details->pay_term_number) && isset($receipt_details->pay_term_type))
-			<div class="row">
-				<div class="col-xs-4">
-					<p style="width: 100% !important;font-size: 10px;" class="word-wrap">
-						<span class="text-left word-wrap">	
-							<b>Terms : {{ $payment_type[$receipt_details->payment_type] ?? '' }} for {{ $receipt_details->pay_term_number }} {{ $receipt_details->pay_term_type }} </b>
-						</span>
-					</p>
-				</div>
-			</div>
-		@endif --}}
-		<div class="row inv-parties">
-			<div class="col-xs-5">
-			<div class="inv-box">
-				<div class="inv-label">Bill To</div>
+		<div class="inv-parties">
+			<div>
+				<div class="inv-lab">Bill to</div>
 				<p style="width: 100% !important;margin: 0;" class="word-wrap">
 					{{-- <span class="text-left word-wrap">				 --}}
 						@if(!empty($receipt_details->customer_name))
@@ -313,21 +245,12 @@
 					</span>
 				</p>
 			</div>
+			<div class="inv-ship">
+				<div class="inv-lab">Ship to</div>
+				{{ $receipt_details->shipping_address }}
 			</div>
-			<div class="col-xs-3">
-				<div class="inv-box">
-					<div class="inv-label">Ship To</div>
-					{{ $receipt_details->shipping_address }}
-				</div>
-			</div>
-			<div class="col-xs-4">
-				<div class="inv-box">
-					<div class="inv-title">Invoice</div>
-					<table class="inv-kv">
-						<tr>
-							<td>{!! !empty($receipt_details->invoice_no_prefix) ? $receipt_details->invoice_no_prefix : 'Invoice No.' !!}</td>
-							<td>{{$receipt_details->invoice_no}}</td>
-						</tr>
+			<div class="inv-meta">
+				<table class="inv-kv">
 						<tr>
 							<td>{{$receipt_details->date_label}}</td>
 							<td>{{ $receipt_details->invoice_date }}</td>
@@ -363,8 +286,7 @@
 							<td>{{ $receipt_details->po_date }}</td>
 						</tr>
 						@endif
-					</table>
-				</div>
+				</table>
 			</div>
 		</div>
 	
@@ -773,13 +695,15 @@
 			</div>
 		</div>
 		@endif
-		<div class="row">
+		<div class="row inv-sum">
 			<div class="col-xs-8">
 				@if(!empty($receipt_details->total_in_words))
-					<div class="inv-words"><b>Amount in words:</b> Taka {{$receipt_details->total_in_words}} Only</div>
+					<div class="inv-lab">Amount in words</div>
+					<div class="inv-words">Taka {{$receipt_details->total_in_words}} only</div>
 				@endif
 				@if(!empty($receipt_details->all_due))
-					<div class="inv-all-due">{!! $receipt_details->all_bal_label !!}: <b>{{$receipt_details->all_due}}</b></div>
+					<div class="inv-lab" style="margin-top: 3mm;">{!! $receipt_details->all_bal_label !!}</div>
+					<div class="inv-all-due">{{$receipt_details->all_due}}</div>
 				@endif
 				<table class="table table-slim hide">
 	
@@ -1042,40 +966,32 @@
 		</div>
 	</div>
 
-
-	<div class="footer">
-		<div class="row">
-			<div class="col-xs-4 text-center">
-				<p>
-					<div class="dashed_line">
-					</div>
-					<i class="inv-sign">Customer's Signature</i>
-				</p>
-			</div>
-			<div class="col-xs-4 text-center">
-				<p>
-					<div class="dashed_line">
-					</div>
-					<i class="inv-sign">Prepared By</i>
-				</p>
-			</div>
-			{{-- <div class="col-xs-4 text-center" style="margin-top: 15px;">
-				<p>
-					<b><i style="font-size: 12px;">Thank you</i></b>
-				</p>
-			</div> --}}
-			<div class="col-xs-4 text-center">
-				<p>
-					<div class="dashed_line">
-					</div>
-					<i class="inv-sign">Authorized Signature</i>
-				</p>
-			</div>
+	<div class="inv-foot">
+		<div class="inv-signs">
+			<div>Customer's signature</div>
+			<div>Prepared by</div>
+			<div>Authorized signature</div>
 		</div>
-		<div class="row mt-10">
-			<div class="offset-md-1 col-md-12">
-				<p class="text-center inv-note">Goods once sold cannot be returned</p>
-			</div>
+		<p class="inv-note">Goods once sold cannot be returned</p>
+		<div class="inv-strip">
+			@php
+				$inv_address = collect([$receipt_details->landmark ?? '', $receipt_details->state ?? '',
+					trim(($receipt_details->city ?? '') . ' ' . ($receipt_details->zip_code ?? '')), $receipt_details->country ?? ''])
+					->map(function ($v) { return trim(strip_tags($v)); })->filter()->implode(', ');
+			@endphp
+			<span>{{ $inv_address }}</span>
+			@if(!empty($receipt_details->contact))<span>{!! preg_replace('/<br\s*\/?>/i', ', ', $receipt_details->contact) !!}</span>@endif
+			@if(!empty($receipt_details->website))<span>{{ $receipt_details->website }}</span>@endif
 		</div>
+		@if(!empty($receipt_details->location_custom_fields) || !empty($receipt_details->sub_heading_line1) || !empty($receipt_details->tax_info1) || !empty($receipt_details->tax_info2))
+		<div class="inv-note" style="margin: 1.5mm 0 0;">
+			{{ $receipt_details->location_custom_fields ?? '' }}
+			@foreach([1,2,3,4,5] as $n)
+				@if(!empty($receipt_details->{'sub_heading_line'.$n})) &middot; {{ $receipt_details->{'sub_heading_line'.$n} }} @endif
+			@endforeach
+			@if(!empty($receipt_details->tax_info1)) &middot; <b>{{ $receipt_details->tax_label1 }}</b> {{ $receipt_details->tax_info1 }} @endif
+			@if(!empty($receipt_details->tax_info2)) &middot; <b>{{ $receipt_details->tax_label2 }}</b> {{ $receipt_details->tax_info2 }} @endif
+		</div>
+		@endif
 	</div>
 </div>
