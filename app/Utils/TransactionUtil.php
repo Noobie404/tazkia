@@ -3333,6 +3333,211 @@ class TransactionUtil extends Util
     }
 
     /**
+     * Re-sync product wise payments after the lines of a paid sale are edited.
+     * Updates both product_payments and transaction_sell_lines.paid_amount.
+     *
+     * Existing product amounts are kept as long as they fit the edited lines,
+     * only the part which no longer fits is moved to the other products.
+     *
+     * @param int $transaction_id
+     *
+     * @return void
+     */
+    public function syncProductPayments($transaction_id)
+    {
+        $sell_lines = TransactionSellLine::where('transaction_id', $transaction_id)
+            ->whereNull('parent_sell_line_id')
+            ->orderBy('id')
+            ->get();
+        if ($sell_lines->isEmpty()) {
+            return;
+        }
+
+        $all_payments = TransactionPayment::where('transaction_id', $transaction_id)->orderBy('id')->get();
+        $payments = $all_payments->where('is_return', 0)->pluck('amount', 'id')->toArray();
+
+        //Change returned to the customer reduces the paid amount, newest payment first
+        $returned = $all_payments->where('is_return', 1)->sum('amount');
+        foreach (array_reverse(array_keys($payments)) as $payment_id) {
+            $deduct = min($returned, $payments[$payment_id]);
+            $payments[$payment_id] -= $deduct;
+            $returned -= $deduct;
+        }
+
+        $line_totals = [];
+        $product_totals = [];
+        $product_quantities = [];
+        foreach ($sell_lines as $line) {
+            $line_total = max(0, ($line->quantity * $line->unit_price_before_discount) - $line->get_discount_amount() + $line->item_tax);
+            $line_totals[$line->id] = $line_total;
+            $product_totals[$line->product_id] = ($product_totals[$line->product_id] ?? 0) + $line_total;
+            $product_quantities[$line->product_id] = ($product_quantities[$line->product_id] ?? 0) + $line->quantity;
+        }
+
+        $rows = DB::table('product_payments')->where('transaction_id', $transaction_id)->orderBy('id')->get();
+        $existing = [];
+        foreach ($rows as $row) {
+            $existing[$row->payment_id][$row->product_id] = ($existing[$row->payment_id][$row->product_id] ?? 0) + $row->amount;
+        }
+
+        $allocations = $this->allocateProductPayments($payments, $product_totals, $existing);
+
+        //Update existing rows, remove the ones not required anymore
+        $pending = $allocations;
+        foreach ($rows as $row) {
+            $amount = $pending[$row->payment_id][$row->product_id] ?? 0;
+            if ($amount <= 0) {
+                DB::table('product_payments')->where('id', $row->id)->delete();
+                continue;
+            }
+            DB::table('product_payments')->where('id', $row->id)->update([
+                'amount' => $amount,
+                'quantity' => $product_quantities[$row->product_id],
+            ]);
+            unset($pending[$row->payment_id][$row->product_id]);
+        }
+
+        $new_rows = [];
+        foreach ($pending as $payment_id => $products) {
+            foreach ($products as $product_id => $amount) {
+                $new_rows[] = [
+                    'transaction_id' => $transaction_id,
+                    'payment_id' => $payment_id,
+                    'product_id' => $product_id,
+                    'quantity' => $product_quantities[$product_id],
+                    'amount' => $amount,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ];
+            }
+        }
+        if (!empty($new_rows)) {
+            DB::table('product_payments')->insert($new_rows);
+        }
+
+        $product_paid = [];
+        foreach ($allocations as $products) {
+            foreach ($products as $product_id => $amount) {
+                $product_paid[$product_id] = ($product_paid[$product_id] ?? 0) + $amount;
+            }
+        }
+
+        //A product can be in several lines, fill them in order. Last one takes any overpaid amount
+        foreach ($sell_lines->groupBy('product_id') as $product_id => $lines) {
+            $remaining = $product_paid[$product_id] ?? 0;
+            $last_line_id = $lines->last()->id;
+            foreach ($lines as $line) {
+                $paid = $line->id == $last_line_id ? $remaining : min($remaining, $line_totals[$line->id]);
+                $remaining -= $paid;
+                //Query builder is used to keep updated_at, sell return report shows it as return date
+                DB::table('transaction_sell_lines')->where('id', $line->id)->update(['paid_amount' => round($paid, 4)]);
+            }
+        }
+    }
+
+    /**
+     * Allocates each payment to the products of a sale.
+     * Allocated amounts of a payment always sum up to the payment amount.
+     *
+     * @param array $payments [payment_id => amount], oldest first
+     * @param array $product_totals [product_id => payable amount]
+     * @param array $existing [payment_id => [product_id => amount]]
+     *
+     * @return array [payment_id => [product_id => amount]]
+     */
+    public function allocateProductPayments($payments, $product_totals, $existing = [])
+    {
+        //Integers (4 decimals, same as the db columns) to avoid float rounding issues
+        $to_int = function ($amount) {
+            return (int) round($amount * 10000);
+        };
+        $due = array_map($to_int, $product_totals);
+        $unallocated = array_map($to_int, $payments);
+        $allocated = [];
+
+        //Keep existing amounts which still fit, older payments first
+        foreach ($unallocated as $payment_id => $amount) {
+            $allocated[$payment_id] = [];
+            foreach ($existing[$payment_id] ?? [] as $product_id => $old_amount) {
+                $keep = max(0, min($to_int($old_amount), $due[$product_id] ?? 0, $unallocated[$payment_id]));
+                if ($keep > 0) {
+                    $allocated[$payment_id][$product_id] = $keep;
+                    $due[$product_id] -= $keep;
+                    $unallocated[$payment_id] -= $keep;
+                }
+            }
+        }
+
+        //Split the rest by remaining due
+        foreach ($unallocated as $payment_id => $amount) {
+            if ($amount <= 0) {
+                continue;
+            }
+            $for_due = min($amount, array_sum($due));
+            $shares = $this->splitByWeight($for_due, $due, true);
+
+            //Paid more than the products total (e.g. shipping or reduced sale)
+            $extra = $amount - $for_due;
+            if ($extra > 0) {
+                $weights = array_map($to_int, $product_totals);
+                if (array_sum($weights) == 0) {
+                    $weights = array_fill_keys(array_keys($product_totals), 1);
+                }
+                foreach ($this->splitByWeight($extra, $weights) as $product_id => $share) {
+                    $shares[$product_id] = ($shares[$product_id] ?? 0) + $share;
+                }
+            }
+
+            foreach ($shares as $product_id => $share) {
+                if ($share > 0) {
+                    $allocated[$payment_id][$product_id] = ($allocated[$payment_id][$product_id] ?? 0) + $share;
+                    $due[$product_id] = max(0, $due[$product_id] - $share);
+                }
+            }
+        }
+
+        return array_map(function ($products) {
+            return array_map(function ($amount) {
+                return $amount / 10000;
+            }, $products);
+        }, $allocated);
+    }
+
+    /**
+     * Splits an integer amount (4 decimals) by weight, rounded down to 2 decimals.
+     * Rounding remainder goes to the last products.
+     *
+     * @param int $amount
+     * @param array $weights
+     * @param boolean $limit_to_weight = false, share can not be more than its weight
+     *
+     * @return array
+     */
+    private function splitByWeight($amount, $weights, $limit_to_weight = false)
+    {
+        $total_weight = array_sum($weights);
+        if ($amount <= 0 || $total_weight <= 0) {
+            return [];
+        }
+
+        $shares = [];
+        foreach ($weights as $key => $weight) {
+            $shares[$key] = (int) (floor($amount * ($weight / $total_weight) / 100) * 100);
+        }
+
+        $remainder = $amount - array_sum($shares);
+        foreach (array_reverse($weights, true) as $key => $weight) {
+            if ($weight <= 0) {
+                continue;
+            }
+            $add = $limit_to_weight ? min($remainder, $weight - $shares[$key]) : $remainder;
+            $shares[$key] += $add;
+            $remainder -= $add;
+        }
+
+        return $shares;
+    }
+
+    /**
      * Purchase currency details
      *
      * @param int $business_id

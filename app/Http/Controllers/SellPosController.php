@@ -1365,6 +1365,9 @@ class SellPosController extends Controller
                     $payment_status = $this->transactionUtil->updatePaymentStatus($transaction->id, $transaction->final_total);
                     $transaction->payment_status = $payment_status;
 
+                    //Lines may have changed, re-sync product wise payments
+                    $this->transactionUtil->syncProductPayments($transaction->id);
+
                     //Update product stock
                     // TODO::work on stock
 //                    $this->productUtil->adjustProductStockForInvoice($status_before, $transaction, $input);
