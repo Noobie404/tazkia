@@ -48,11 +48,11 @@
         <tr @if(!empty($purchase_line->purchase_order_line) && !empty($common_settings['enable_purchase_order'])) data-purchase_order_id="{{$purchase_line->purchase_order_line->transaction_id}}" @endif>
             <td><span class="sr_number"></span></td>
             <td>
-                {{ $purchase_line->product->name }}
+                {{ $purchase_line->product->name ?? '' }}
                 @if( $purchase_line->product->type == 'variable') 
-                    <br/>(<b>{{ $purchase_line->variations->product_variation->name}}</b> : {{ $purchase_line->variations->name}})
+                    <br/>(<b>{{ $purchase_line->variations->product_variation->name ?? ''}}</b> : {{ $purchase_line->variations->name ?? ''}})
                 @endif
-                <br><b>Size : </b> {{ $purchase_line->product->size->name }}
+                <br><b>Size : </b> {{ $purchase_line->product->size->name ?? '' }}
             </td>
 
             <td>
@@ -133,7 +133,7 @@
                         <option value="" data-tax_amount="0" @if( empty( $purchase_line->tax_id ) )
                         selected @endif >@lang('lang_v1.none')</option>
                         @foreach($taxes as $tax)
-                            <option value="{{ $tax->id }}" data-tax_amount="{{ $tax->amount }}" @if( $purchase_line->tax_id == $tax->id) selected @endif >{{ $tax->name }}</option>
+                            <option value="{{ $tax->id }}" data-tax_amount="{{ $tax->amount }}" @if( $purchase_line->tax_id == $tax->id) selected @endif >{{ $tax->name ?? '' }}</option>
                         @endforeach
                     </select>
                     <span class="input-group-addon purchase_product_unit_tax_text">
