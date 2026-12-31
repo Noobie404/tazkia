@@ -1769,10 +1769,11 @@ function pos_total_row() {
     $('span.price_total').html(__currency_trans_from_en(price_total, false));
     calculate_billing_details(price_total);
 
-    var unit_discount = parseFloat($("#total_discount").text().replace(',', ''));
-    var price_total = parseFloat($(".price_total").text().replace(',', ''));
+    //Read formatted text with the currency format, replace(',', '') removed only the
+    //first thousand separator, so totals of a million or more were read as a few thousand
+    var unit_discount = __number_uf($("#total_discount").text());
 
-    if (unit_discount > 0) {
+    if (unit_discount > 0 && price_total > 0) {
         unit_discount = unit_discount / price_total;
     }else{
         unit_discount = 0;
