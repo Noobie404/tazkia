@@ -17,6 +17,14 @@
       $life_stages = [];
       $users = [];
     }
+
+    // sale pages include this form statically, so request type is not set there
+    $is_customer_form = request()->get('type') == 'customer' || !empty($customer_form);
+    if (!empty($customer_form)) {
+      $regions = $regions ?? \App\Region::forDropdown(true);
+      $territories = $territories ?? \App\Territory::forDropdown(true);
+      $employees = $employees ?? \App\Employee::forDropdownByRegionFormated();
+    }
   @endphp
     {!! Form::open(['url' => $url, 'method' => 'post', 'id' => $form_id ]) !!}
 
@@ -224,7 +232,7 @@
             </div>
             <div class="clearfix"></div>
         </div>
-        @if (request()->get('type') == 'customer')
+        @if ($is_customer_form)
             <div class="row">
                 <div class="col-md-3">
                     <div class="form-group">
@@ -252,7 +260,7 @@
                 </div>
             </div>
         @endif        
-        @if (request()->get('type') == 'customer')
+        @if ($is_customer_form)
         <div class="row">
             <div class="col-md-12">
                 <button type="button" class="btn btn-primary center-block more_btn" data-target="#more_div">@lang('lang_v1.more_info') <i class="fa fa-chevron-down"></i></button>
@@ -666,4 +674,24 @@
             });
         }
     })
+</script>@if(!empty($customer_form))
+<script>
+    // same as contact/index.blade.php region handler; that page isn't loaded here
+    $(document).on('change', '.contact_modal #region_id', function(){
+        var value = $(this).val();
+        if (!value) {
+            return;
+        }
+        $.ajax({
+            type: 'get',
+            url: '{{ url("get-area-employee-by-region") }}' + '/' + value,
+            dataType: 'json',
+            success: function (result) {
+                if (result.success) {
+                    $('.contact_modal #area_id').html(result.area);
+                }
+            }
+        });
+    });
 </script>
+@endif

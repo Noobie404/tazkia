@@ -1206,6 +1206,10 @@ class TransactionUtil extends Util
         $output['customer_tax_label'] = '';
         $output['customer_custom_fields'] = '';
         $output['employee_name'] = $customer->employee_name;
+        if (empty($output['employee_name']) && !empty($customer->employee_id)) {
+            $employee = Employee::find($customer->employee_id, ['first_name', 'last_name']);
+            $output['employee_name'] = !empty($employee) ? trim($employee->first_name . ' ' . $employee->last_name) : '';
+        }
 
         if ($il->show_customer == 1) {
             $output['customer_label'] = !empty($il->customer_label) ? $il->customer_label : '';
