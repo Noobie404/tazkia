@@ -33,7 +33,7 @@ return [
     'document_size_limit' => '5000000', //in Bytes,
     'image_size_limit' => '5000000', //in Bytes
 
-    'asset_version' => '5.1.1.1010',
+    'asset_version' => '5.1.1.1011',
 
     'inventory_type' => [
         'office-non-returnable' => 'Office (non-returnable)',

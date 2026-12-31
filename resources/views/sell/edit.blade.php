@@ -485,6 +485,9 @@
 								<th class="pb- hide">
 									@lang('tax_rate.vat_price')
 								</th>
+								<th class="text-center">
+									@lang('sale.vat')
+								</th>
 								<th class="@if(!auth()->user()->can('edit_product_discount_from_sale_screen')) hide @endif">
 									@lang('receipt.discount')
 								</th>
@@ -524,6 +527,14 @@
 									&nbsp;&nbsp;&nbsp;&nbsp;
 									<b>@lang('sale.total'): </b>
 									<span class="price_total">0</span>
+								</div>
+							</td>
+						</tr>
+						<tr @if(!empty($sale_type) && $sale_type == 'sales_order') class="hide" @endif>
+							<td>
+								<div class="pull-right mt-10">
+									<b>@lang('receipt.discount') (-): </b>
+									<span class="pos_total_discount">0</span>
 								</div>
 							</td>
 						</tr>
