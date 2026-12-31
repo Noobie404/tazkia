@@ -18,12 +18,12 @@
 
 	/* bill to / ship to / invoice details */
 	.inv-parties { display: flex; gap: 6mm; margin-bottom: 4mm; }
-	.inv-parties > div { flex: 1.15 1 0; min-width: 0; }
-	.inv-parties > div.inv-ship { flex: 1 1 0; }
-	.inv-parties > div.inv-meta { flex: 1.1 1 0; }
+	.inv-parties > div { flex: 1 1 0; min-width: 0; }
+	/* Date block sits at the far right, as wide as its content */
+	.inv-parties > div.inv-meta { flex: 0 0 auto; max-width: 45%; margin-left: auto; }
 	.inv-lab { font-size: 11px; font-weight: 700; color: #b98a2e !important; margin-bottom: 1px; }
 	.inv-name { font-weight: 700; font-size: 14px; color: #1b2f5b !important; }
-	.inv-kv { width: 100%; }
+	.inv-kv { width: auto; }
 	.inv-kv td { padding: 0 0 1px 0; vertical-align: top; }
 	.inv-kv td:first-child { color: #5d6679 !important; white-space: nowrap; padding-right: 4mm; width: 1%; }
 	.inv-kv td:last-child { font-weight: 600; }
@@ -244,10 +244,6 @@
 						@endif
 					</span>
 				</p>
-			</div>
-			<div class="inv-ship">
-				<div class="inv-lab">Ship to</div>
-				{{ $receipt_details->shipping_address }}
 			</div>
 			<div class="inv-meta">
 				<table class="inv-kv">
