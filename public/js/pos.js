@@ -1884,6 +1884,8 @@ function pos_discount(total_amount) {
     var discount = __calculate_amount(calculation_type, calculation_amount, total_amount);
 
     $('span#total_discount').text(__currency_trans_from_en(discount, false));
+    //Discount line in the totals block of the sale screen
+    $('span.pos_total_discount').text(__currency_trans_from_en(discount, false));
 
     return discount;
 }
@@ -2002,7 +2004,7 @@ function reset_pos_form(){
 	set_location();
 
 	$('tr.product_row').remove();
-	$('span.total_quantity, span.price_total, span#total_discount, span#order_tax, span#total_payable, span#shipping_charges_amount').text(0);
+	$('span.total_quantity, span.price_total, span#total_discount, span.pos_total_discount, span#order_tax, span#total_payable, span#shipping_charges_amount').text(0);
 	$('span.total_payable_span', 'span.total_paying', 'span.balance_due').text(0);
 
 	$('#modal_payment').find('.remove_payment_row').each( function(){
