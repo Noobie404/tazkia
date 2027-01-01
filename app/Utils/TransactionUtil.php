@@ -3068,7 +3068,11 @@ class TransactionUtil extends Util
      *
      * @return Obj
      */
-    public function getSellsCurrentMonth($business_id, $user_id, $start_date, $end_date)
+    /**
+     * Daily sales of an employee, credited through the customer's employee
+     * (contacts.employee_id), the same way the sales list shows "Employee name".
+     */
+    public function getSellsCurrentMonth($business_id, $employee_id, $start_date, $end_date)
     {
         $query = Transaction::leftjoin('transactions as SR', function ($join) {
             $join->on('SR.return_parent_id', '=', 'transactions.id')
@@ -3084,7 +3088,8 @@ class TransactionUtil extends Util
         // if ($permitted_locations != 'all') {
         //     $query->whereIn('transactions.location_id', $permitted_locations);
         // }
-        $query->where('transactions.created_by', $user_id);
+        $query->join('contacts as c', 'transactions.contact_id', '=', 'c.id')
+            ->where('c.employee_id', $employee_id);
         $query->select(
             DB::raw("DATE_FORMAT(transactions.transaction_date, '%Y-%m-%d') as date"),
             DB::raw("SUM( transactions.final_total - COALESCE(SR.final_total, 0) ) as total_sells")

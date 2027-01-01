@@ -545,12 +545,9 @@ class EmployeeController extends Controller
 
         $currency = Currency::where('id', request()->session()->get('business.currency_id'))->first();
         $business_id = request()->session()->get('user.business_id');
-        $employee = Employee::find($request->employee, ['mobile']);
-        $user = User::where('contact_number', $employee->mobile)->value('id');
-        // dd($user);
-        if (!$user) {
+        if (empty($request->employee) || !Employee::where('id', $request->employee)->exists()) {
             return ['success' => false,
-                'msg' => 'User not found by phone number !',
+                'msg' => 'Please select an employee',
                 'html' => ''
             ];
         }
@@ -558,7 +555,8 @@ class EmployeeController extends Controller
         $number_of_days = cal_days_in_month(CAL_GREGORIAN, $month, $year);
         $start_date = $date.'-01';
         $end_date = $date.'-'.$number_of_days;
-        $sells_selected_month = $this->transactionUtil->getSellsCurrentMonth($business_id, $user, $start_date, $end_date);
+        //Sales are credited to the customer's employee, not to the user who entered them
+        $sells_selected_month = $this->transactionUtil->getSellsCurrentMonth($business_id, $request->employee, $start_date, $end_date);
         $sell_exists = 0;
         $total_amount = 0;
         $labels = [];

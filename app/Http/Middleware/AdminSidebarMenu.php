@@ -92,7 +92,7 @@ class AdminSidebarMenu
                             $sub->url(
                                 action('EmployeeController@getPaymentList'),
                                 __('lang_v1.employee_payment'),
-                                ['icon' => 'fa fas fa-star', 'active' => request()->segment(1) == 'employee-payment-list']
+                                ['icon' => 'fa fas fa-star', 'active' => request()->segment(1) == 'employee-payments-list']
                             );
                         }
                         if (auth()->user()->can('target.view')) {
