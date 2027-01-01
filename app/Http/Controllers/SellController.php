@@ -2691,6 +2691,8 @@ class SellController extends Controller
                 ->where('t.business_id', $business_id)
                 ->where('t.type', 'sell')
                 ->where('t.status', 'final')
+                //Deleted undelivered sales keep their lines, they must not be picked
+                ->whereNull('t.deleted_at')
                 ->select(
                     'pv.product_id as prod_id',
                     'p.name as product_name',
