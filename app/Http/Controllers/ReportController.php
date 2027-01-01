@@ -3899,9 +3899,12 @@ class ReportController extends Controller
             )
             ->where('sale.type', 'sell')
             ->where('sale.status', 'final')
+            ->whereNull('sale.deleted_at')
             ->join('products as P', 'transaction_sell_lines.product_id', '=', 'P.id')
             ->where('sale.business_id', $business_id)
             ->where('transaction_sell_lines.children_type', '!=', 'combo');
+        //Not delivered yet (no purchase mapping): cost is the default purchase price, same as the P/L gross profit
+        $undelivered_profit = '(transaction_sell_lines.quantity - transaction_sell_lines.quantity_returned) * (transaction_sell_lines.unit_price_inc_tax - ' . \App\Utils\TransactionUtil::UNDELIVERED_COST_SQL . ')';
         //If type combo: find childrens, sale price parent - get PP of childrens
         $query->select(DB::raw('SUM(IF (TSPL.id IS NULL AND P.type="combo", ( 
             SELECT Sum((tspl2.quantity - tspl2.qty_returned) * (tsl.unit_price_inc_tax - pl2.purchase_price_inc_tax)) AS total
@@ -3911,7 +3914,8 @@ class ReportController extends Controller
                 JOIN purchase_lines AS pl2 
                 ON tspl2.purchase_line_id = pl2.id 
                 WHERE tsl.parent_sell_line_id = transaction_sell_lines.id), IF(P.enable_stock=0,(transaction_sell_lines.quantity - transaction_sell_lines.quantity_returned) * transaction_sell_lines.unit_price_inc_tax,   
-                (TSPL.quantity - TSPL.qty_returned) * (transaction_sell_lines.unit_price_inc_tax - PL.purchase_price_inc_tax)) )) AS gross_profit')
+                IF(TSPL.id IS NULL AND P.type != "combo" AND transaction_sell_lines.parent_sell_line_id IS NULL, ' . $undelivered_profit . ',
+                (TSPL.quantity - TSPL.qty_returned) * (transaction_sell_lines.unit_price_inc_tax - PL.purchase_price_inc_tax))) )) AS gross_profit')
             );
 
         $permitted_locations = auth()->user()->permitted_locations();

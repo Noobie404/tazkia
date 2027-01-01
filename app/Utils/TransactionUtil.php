@@ -40,6 +40,12 @@ use App\Exceptions\AdvanceBalanceNotAvailable;
 class TransactionUtil extends Util
 {
     /**
+     * Estimated unit cost of a sell line whose stock is not delivered yet (no purchase mapping):
+     * default purchase price of its variation, inc. tax when set.
+     */
+    const UNDELIVERED_COST_SQL = '(SELECT IF(uvc.dpp_inc_tax > 0, uvc.dpp_inc_tax, uvc.default_purchase_price) FROM variations AS uvc WHERE uvc.id = transaction_sell_lines.variation_id)';
+
+    /**
      * Add Sell transaction
      *
      * @param int $business_id
@@ -5116,7 +5122,8 @@ class TransactionUtil extends Util
             ->join('transactions as sale', 'SL.transaction_id', '=', 'sale.id')
             ->leftjoin('purchase_lines as PL', 'PL.id', '=', 'transaction_sell_lines_purchase_lines.purchase_line_id')
             ->join('variations as v', 'SL.variation_id', '=', 'v.id')
-            ->where('sale.business_id', $business_id);
+            ->where('sale.business_id', $business_id)
+            ->whereNull('sale.deleted_at');
 
         if (!empty($start_date) && !empty($end_date) && $start_date != $end_date) {
             $query->whereDate('sale.transaction_date', '>=', $start_date)
@@ -5187,9 +5194,62 @@ class TransactionUtil extends Util
 
         $stock_disabled_product_profit = !empty($stock_disabled_product_sell_details->gross_profit) ? $stock_disabled_product_sell_details->gross_profit : 0;
 
+        $undelivered_profit = $this->getUndeliveredSellProfit($business_id, $start_date, $end_date, $location_id, $user_id);
+
         //KNOWS ISSUE: If products are returned then also the discount gets applied for it.
 
-        return $gross_profit + $stock_disabled_product_profit - $sell_discount;
+        return $gross_profit + $stock_disabled_product_profit + $undelivered_profit - $sell_discount;
+    }
+
+    /**
+     * Profit of final sales whose stock is not delivered yet.
+     * Cost is mapped to purchase lines only on delivery, until then the
+     * product's default purchase price is used, so the sale is counted from
+     * the sale date (its invoice discount is already deducted with the others).
+     *
+     * @return float
+     */
+    public function getUndeliveredSellProfit($business_id, $start_date = null, $end_date = null, $location_id = null, $user_id = null)
+    {
+        $query = TransactionSellLine::join('transactions as sale', 'transaction_sell_lines.transaction_id', '=', 'sale.id')
+            ->join('products as p', 'p.id', '=', 'transaction_sell_lines.product_id')
+            ->join('variations as v', 'transaction_sell_lines.variation_id', '=', 'v.id')
+            ->where('sale.business_id', $business_id)
+            ->where('sale.type', 'sell')
+            ->where('sale.status', 'final')
+            ->whereNull('sale.deleted_at')
+            ->where('p.enable_stock', 1)
+            ->where('p.type', '!=', 'combo')
+            ->whereNull('transaction_sell_lines.parent_sell_line_id')
+            ->whereNotExists(function ($q) {
+                $q->select(DB::raw(1))
+                    ->from('transaction_sell_lines_purchase_lines as tspl')
+                    ->whereColumn('tspl.sell_line_id', 'transaction_sell_lines.id');
+            });
+
+        if (!empty($start_date) && !empty($end_date) && $start_date != $end_date) {
+            $query->whereDate('sale.transaction_date', '>=', $start_date)
+                ->whereDate('sale.transaction_date', '<=', $end_date);
+        }
+        if (!empty($start_date) && !empty($end_date) && $start_date == $end_date) {
+            $query->whereDate('sale.transaction_date', $end_date);
+        }
+
+        $permitted_locations = auth()->user()->permitted_locations();
+        if ($permitted_locations != 'all') {
+            $query->whereIn('sale.location_id', $permitted_locations);
+        }
+        if (!empty($location_id)) {
+            $query->where('sale.location_id', $location_id);
+        }
+        if (!empty($user_id)) {
+            $query->where('sale.created_by', $user_id);
+        }
+
+        $profit = $query->select(DB::raw('SUM((transaction_sell_lines.quantity - transaction_sell_lines.quantity_returned) * (transaction_sell_lines.unit_price_inc_tax - ' . self::UNDELIVERED_COST_SQL . ')) as profit'))
+            ->value('profit');
+
+        return !empty($profit) ? $profit : 0;
     }
 
     /**
