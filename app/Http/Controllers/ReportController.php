@@ -607,7 +607,7 @@ class ReportController extends Controller
 
                         LEFT JOIN purchase_lines AS TPL ON transactions.id=TPL.transaction_id
 
-                        WHERE transactions.status='final' AND transactions.type='sell' $location_filter 
+                        WHERE transactions.status='final' AND transactions.type='sell' AND transactions.deleted_at IS NULL $location_filter 
                         AND (TSL.variation_id=v.id OR TPL.variation_id=v.id)) as total_sold"),
                 DB::raw("(SELECT SUM(IF(transactions.type='sell_transfer', TSL.quantity, 0) ) FROM transactions 
                         LEFT JOIN transaction_sell_lines AS TSL ON transactions.id=TSL.transaction_id
@@ -3643,11 +3643,11 @@ class ReportController extends Controller
             $stock_details = $query->select(
                 DB::raw("(SELECT SUM(COALESCE(TSL.quantity, 0)) FROM transactions 
                         LEFT JOIN transaction_sell_lines AS TSL ON transactions.id=TSL.transaction_id
-                        WHERE transactions.status='final' AND transactions.type='sell' AND transactions.location_id=$location_id 
+                        WHERE transactions.status='final' AND transactions.type='sell' AND transactions.deleted_at IS NULL AND transactions.location_id=$location_id 
                         AND TSL.variation_id=variations.id) as total_sold"),
                 DB::raw("(SELECT SUM(COALESCE(TSL.quantity_returned, 0)) FROM transactions 
                         LEFT JOIN transaction_sell_lines AS TSL ON transactions.id=TSL.transaction_id
-                        WHERE transactions.status='final' AND transactions.type='sell' AND transactions.location_id=$location_id 
+                        WHERE transactions.status='final' AND transactions.type='sell' AND transactions.deleted_at IS NULL AND transactions.location_id=$location_id 
                         AND TSL.variation_id=variations.id) as total_sell_return"),
                 DB::raw("(SELECT SUM(COALESCE(TSL.quantity,0)) FROM transactions 
                         LEFT JOIN transaction_sell_lines AS TSL ON transactions.id=TSL.transaction_id

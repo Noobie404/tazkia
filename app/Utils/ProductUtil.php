@@ -2081,7 +2081,7 @@ class ProductUtil extends Util
 
             DB::raw("(SELECT SUM(TSL.quantity - TSL.quantity_returned) FROM transactions 
                   JOIN transaction_sell_lines AS TSL ON transactions.id=TSL.transaction_id
-                  WHERE transactions.status='final' AND transactions.type='sell' AND transactions.location_id=vld.location_id
+                  WHERE transactions.status='final' AND transactions.type='sell' AND transactions.deleted_at IS NULL AND transactions.location_id=vld.location_id
                   AND TSL.variation_id=variations.id) as total_sold"),
             DB::raw("(SELECT SUM(IF(transactions.type='sell_transfer', TSL.quantity, 0) ) FROM transactions 
                   JOIN transaction_sell_lines AS TSL ON transactions.id=TSL.transaction_id
@@ -2351,6 +2351,7 @@ class ProductUtil extends Util
                     ->join('transactions as t', 'sl.transaction_id', '=', 't.id')
                     ->where('t.location_id', $location_id)
                     ->where('t.status', 'final')
+                    ->whereNull('t.deleted_at')
                     ->where('p.business_id', $business_id)
                     ->where('variations.id', $variation_id)
                     ->select(
