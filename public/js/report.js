@@ -314,6 +314,8 @@ $(document).ready(function() {
         scrollX:        true,
         scrollCollapse: true,
         ajax: '/reports/register-report',
+        //Custom payment methods that are not set up have no label, hide their columns
+        columnDefs: [{ targets: 'custom_pay_hidden', visible: false }],
         columns: [
             { data: 'created_at', name: 'created_at' },
             { data: 'closed_at', name: 'closed_at' },

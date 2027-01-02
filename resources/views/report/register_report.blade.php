@@ -51,13 +51,13 @@
                             <th>@lang('cash_register.total_cash')</th>
                             <th>@lang('lang_v1.total_bank_transfer')</th>
                             <th>@lang('lang_v1.total_advance_payment')</th>
-                            <th>{{$payment_types['custom_pay_1']}}</th>
-                            <th>{{$payment_types['custom_pay_2']}}</th>
-                            <th>{{$payment_types['custom_pay_3']}}</th>
-                            <th>{{$payment_types['custom_pay_4']}}</th>
-                            <th>{{$payment_types['custom_pay_5']}}</th>
-                            <th>{{$payment_types['custom_pay_6']}}</th>
-                            <th>{{$payment_types['custom_pay_7']}}</th>
+                            <th @if(empty($payment_types['custom_pay_1'])) class="custom_pay_hidden" @endif>{{ $payment_types['custom_pay_1'] ?? '' }}</th>
+                            <th @if(empty($payment_types['custom_pay_2'])) class="custom_pay_hidden" @endif>{{ $payment_types['custom_pay_2'] ?? '' }}</th>
+                            <th @if(empty($payment_types['custom_pay_3'])) class="custom_pay_hidden" @endif>{{ $payment_types['custom_pay_3'] ?? '' }}</th>
+                            <th @if(empty($payment_types['custom_pay_4'])) class="custom_pay_hidden" @endif>{{ $payment_types['custom_pay_4'] ?? '' }}</th>
+                            <th @if(empty($payment_types['custom_pay_5'])) class="custom_pay_hidden" @endif>{{ $payment_types['custom_pay_5'] ?? '' }}</th>
+                            <th @if(empty($payment_types['custom_pay_6'])) class="custom_pay_hidden" @endif>{{ $payment_types['custom_pay_6'] ?? '' }}</th>
+                            <th @if(empty($payment_types['custom_pay_7'])) class="custom_pay_hidden" @endif>{{ $payment_types['custom_pay_7'] ?? '' }}</th>
                             <th>@lang('cash_register.other_payments')</th>
                             <th>@lang('sale.total')</th>
                             <th>@lang('messages.action')</th>
